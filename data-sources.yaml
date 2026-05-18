@@ -1,0 +1,1047 @@
+version: 1.1
+file_type: data-source-administration
+name: Data Sources
+domain: enterprise-attack
+systems:
+  - applicable_to: endpoints-windows
+    platform:
+      - Windows
+  - applicable_to: endpoints-linux
+    platform:
+      - Linux
+  - applicable_to: network
+    platform:
+      - Network Devices
+  - applicable_to: cloud
+    platform:
+      - Identity Provider
+      - Office Suite
+data_sources:
+  - data_source_name: Process Creation
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+          - Sysmon
+        available_for_data_analytics: true
+        comment: Windows Security Event ID 4688 collected from all Windows hosts with schema version 2 and command-line auditing enabled; Sysmon Event ID 1 deployed on a subset of hosts.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 5
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products: []
+        available_for_data_analytics: true
+        comment: Linux Audit Daemon with the execve syscall rule enabled; events arrive as multi-record clusters comprising SYSCALL, EXECVE, PATH, and PROCTITLE records.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Logon Session Creation
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+          - System or Application Event
+        available_for_data_analytics: true
+        comment: Windows Security Event ID 4624 is the primary source, providing full logon context including logon type, source IP, and SID. Winlogon event 7001 add minimal session lifecycle context.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - auditd
+          - unix
+        available_for_data_analytics: true
+        comment: auditd user_login records and OpenSSH sshd-session logs provide authenticated-binary identification and authentication method; the auditd login record is a thinner kernel session-boundary
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - network
+        date_registered: null
+        date_connected: null
+        products:
+          - Cisco ISE
+          - pfSense
+        available_for_data_analytics: true
+        comment: Cisco ISE Accounting Start (event 3000) provides full network access session context including username, MAC, NAS details, and authentication method. pfSense php-fpm login records are minimal application-layer strings with limited structured fields.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Teams
+        available_for_data_analytics: true
+        comment: TeamsSessionStarted events provide UPN, source IP, and timestamp. Field completeness is limited by the absence of richer identity and device context at the application-log layer.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Command Execution
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - 365 defender
+          - Sysmon
+        available_for_data_analytics: true
+        comment: Sysmon Event ID 1 is the primary source, recording the full CommandLine and ParentCommandLine strings anchored to unique ProcessGuid identifiers that resolve PID-reuse ambiguity. Microsoft 365 Defender execution telemetry provides command-line arguments alongside process context as a complementary source.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 5
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - auditd
+          - unix
+        available_for_data_analytics: true
+        comment: auditd execve records capture the full argument vector at the kernel level and are the primary source; user_cmd and sudo add session and privilege-escalation context. proctitle is retained as a supporting artifact but is limited on its own.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 3
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: OS API Execution
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Sysmon
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Sysmon Event ID 8 (CreateRemoteThread) is the primary source, capturing cross-process thread injection with source and target process identifiers, thread start address, and module context.  Windows Security Events 5379 and 5381 add Credential Manager and Vault API access records as a complementary signal.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 4
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Module Load
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Windows Security Events 4610 (authentication package), 4614 (notification package), and 4622 (security package) record LSA module loads. The events identify that a package was loaded but carry minimal structured context, limiting their analytical value to the Data level.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 2
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Driver Load
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - System or Application Event
+        available_for_data_analytics: true
+        comment: Windows FilterManager events 1 and 6 record minifilter driver load and unload operations. The events identify which filter driver was loaded but carry no signature, hash, or image path context, limiting their analytical value to the Data level.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 2
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: User Account Authentication
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+          - System or Application Event
+          - NETLOGON
+        available_for_data_analytics: true
+        comment: Windows Security Events 4625, 4771, and 4648 are the primary sources, capturing failed interactive logons, Kerberos pre-authentication failures, and explicit-credential logon attempts with substatus codes, source IP, and account context. Event 4776 (NTLM validation), LsaSrv 45058, and NETLOGON 5722 add thinner complementary signals at the Data level.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - auditd
+          - unix
+        available_for_data_analytics: true
+        comment: auditd user_auth and user_err records are the primary sources, capturing PAM authentication attempts with outcome, invoking binary, and session context. OpenSSH sshd records provide the authentication method and source IP. sssd_be, scb/web-auth, user_acct, and cred_acq add complementary directory and credential-acquisition signals. su and ldapservice are retained as supporting artifacts.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - network
+        date_registered: null
+        date_connected: null
+        products:
+          - One Identity SPS
+          - pfSense
+        available_for_data_analytics: true
+        comment: One Identity SPS ssh.auth and core.auth events are the primary source, capturing privileged-session authentication with user, protocol, source, and authentication method. pfSense php-fpm access-attempt messages are retained as a minimal text signal.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - Azure Active Directory
+          - SharePoint Online
+        available_for_data_analytics: true
+        comment: Azure Active Directory UserLoggedIn and UserLoginFailed events are the primary source, providing full identity, device, conditional-access, and risk context at the Wisdom level. SharePoint Online sign-in events add application-layer context for specific authentication flows.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 5
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Logon Session Metadata
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+          - System or Application Event
+        available_for_data_analytics: true
+        comment: Windows Security Event 4672 is the primary source, recording the assignment of sensitive privileges to a new logon with account identity and privilege-list context. Winlogon 7002 captures logoff with minimal context, and Winlogon 6000/6001/6004/4005 add operational diagnostics retained as supporting artifacts at the Data level.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - auditd
+        available_for_data_analytics: true
+        comment: auditd user_logout records are the primary source, identifying the PAM-invoking binary and distinguishing interactive logouts from service-context session ends. systemd-logind records add local session lifecycle context but lack richer attribution.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - network
+        date_registered: null
+        date_connected: null
+        products:
+          - Cisco ISE
+          - pfSense
+        available_for_data_analytics: true
+        comment: Cisco ISE Accounting Stop (event 3001) is the primary source, providing full session termination context including session duration, bytes transferred, and termination cause tied to a unique Acct-Session-Id. pfSense php-fpm logout messages are retained as minimal text signals.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Active Directory Credential Request
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+          - System or Application Event
+        available_for_data_analytics: true
+        comment: Windows Security Events 4768 (TGT request) and 4769 (service ticket request) are the primary source, recording Kerberos credential requests with account identity, target SPN, client address, ticket encryption type, and result code. LsaSrv 6033 and Kerberos 4 add client-side authentication failure context as supporting artifacts at the Data level.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 5
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: File Creation
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Sysmon
+        available_for_data_analytics: true
+        comment: Sysmon Event ID 11 (FileCreate) is the source, recording file creation with full target path, creating process identity and ProcessGuid, and timestamp context. Field completeness reaches the Knowledge level; absence of file hashing in the event itself prevents the Wisdom score.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 4
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - SharePoint Online
+          - OneDrive
+        available_for_data_analytics: true
+        comment: SharePoint Online and OneDrive file-creation events (FileCopied, FileUploaded, FileSyncUploadedFull, FileUploadedPartial) record the uploading user (UPN), target site/library, file name, and client context. The events answer who, what, and where at the Information level but do not provide hashes or richer content metadata.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: File Modification
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Sysmon
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Sysmon Event ID 2 (file creation time change) is the primary source, recording timestomping attempts with target path, process identity, and ProcessGuid. Windows Security Events 4670 (permission change) and 4911 (resource attribute change) add permission- and attribute-level modification context at the Information level.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 4
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - auditd
+        available_for_data_analytics: true
+        comment: auditd PATH records are the source, captured within execve and file-operation event clusters. Each record provides the target path, inode, device identifier, SELinux context, and access mode at the time of the file operation, reaching the Knowledge level through the combination of filesystem identity and kernel-level tamper resistance.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 4
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - SharePoint Online
+          - OneDrive
+        available_for_data_analytics: true
+        comment: SharePoint Online and OneDrive modification events (FileModified, FileMoved, FileRenamed, FileRestored) record the acting user, target site/library, and file identity. The events answer who, what, and where at the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: File Access
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Windows Security Event 4663 is the source, recording object access attempts with the accessing account, target object path, access mask, and process identity when SACL auditing is enabled. Field completeness reaches the Information level; the event depends on SACL configuration coverage rather than event structure for its overall value.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - SharePoint Online
+          - OneDrive
+          - Exchange Online
+        available_for_data_analytics: true
+        comment: SharePoint Online and OneDrive access events (FileAccessed, FileDownloaded, FileSyncDownloadedFull) record the accessing user, target site/library, and file identity. Exchange Online AttachmentAccess records attachment retrieval with sender, recipient, and message context. All reach the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: File Deletion
+    data_source:
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - SharePoint Online
+          - OneDrive
+          - Exchange Online
+        available_for_data_analytics: true
+        comment: SharePoint Online and OneDrive deletion events (FileRecycled, FileDeleted, FileVersionsAllDeleted) record the deleting user, target site/library, and file identity. Exchange Online deletion events (SoftDelete, HardDelete, MoveToDeletedItems) capture mailbox-item removal with sender, recipient, and message context. All reach the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Windows Registry Key Access
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Sysmon
+        available_for_data_analytics: true
+        comment: Windows Security Event 4663 records registry-object access attempts when SACL auditing is enabled on the target keys, providing the accessing account, target key path, access mask, and process identity at the Information level.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 3
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Windows Registry Key Creation
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Sysmon
+        available_for_data_analytics: true
+        comment: Sysmon Event ID 12 (RegistryEvent - Object create and delete) records registry key creation with target key path, acting process identity, and ProcessGuid. Reaches the Information level; the event captures the structural change but does not carry richer behavioural context.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Windows Registry Key Modification
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Sysmon
+        available_for_data_analytics: true
+        comment: Sysmon Event ID 13 (RegistryEvent - Value Set) records registry value modifications with target key path, new value details, acting process identity, and ProcessGuid at the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: User Account Modification
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+          - urbac
+        available_for_data_analytics: true
+        comment: Windows Security Events 4723 and 4724 record password change and password reset attempts with the target account, requesting account, and outcome. urbac CreateAssignment records role-based access assignment changes. Both reach the Information level.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 3
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - auditd
+        available_for_data_analytics: true
+        comment: auditd user_mgmt records capture user account modifications at the kernel level, including the invoking binary, acting uid and auid, target account, and operation type. Reaches the Knowledge level through persistent audit UID attribution across privilege transitions.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - Azure Active Directory
+          - Exchange Online
+          - SharePoint Online
+          - Yammer
+        available_for_data_analytics: true
+        comment: Azure Active Directory modification events (Update user, Change user password, Update PasswordProfile, Update  StsRefreshTokenValidFrom Timestamp) are the primary source, recording the acting principal, target account, and modified attributes. Exchange Online mailbox permission and configuration events and SharePoint Online admin role removal add tenant-scope context. Yammer admin promotion events are retained as supporting signals at the Data level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: User Account Deletion
+    data_source:
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - auditd
+        available_for_data_analytics: true
+        comment: auditd del_user records capture user account deletion at the kernel level, including the invoking binary, acting uid and auid, and target account. Reaches the Knowledge level through persistent audit UID attribution across privilege transitions.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - Azure Active Directory
+          - Exchange Online
+        available_for_data_analytics: true
+        comment: Azure Active Directory Delete user events are the primary source, recording the acting principal, target account, and timestamp. Exchange Online Remove-Mailbox events add mailbox-scope deletion context. Both reach the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: User Account Creation
+    data_source:
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - Azure Active Directory
+          - Exchange Online
+        available_for_data_analytics: true
+        comment: Azure Active Directory Add user events are the primary source, recording the acting principal, new account identity, and initial attribute set. Exchange Online New-Mailbox events add mailbox-provisioning context. Both reach the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Group Modification
+    data_source:
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - One Drive
+          - Share Point Online
+          - Azure Active Directory
+          - Exchange Online
+          - Microsoft Teams
+        available_for_data_analytics: true
+        comment: Azure Active Directory Update group events are the primary source, providing the acting principal, target group, modified attributes, and behavioural context that distinguishes configuration changes from membership changes. Azure AD membership events (Add member to group, Remove member from group) and SharePoint Online, OneDrive, Exchange Online, and Microsoft Teams group-membership events add tenant- and application-scope context at the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 4
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Service Creation
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Windows Security Event 4697 is the primary source, recording service installation with the service name, image path, account, start type, and service type alongside the requesting account. Service Control Manager 7045 captures the same installation with thinner field coverage and is retained as a complementary signal.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Service Modification
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Service Control Manager event 7040 records changes to a service's start type, identifying the service name and the old and new start values. The event lacks the requesting account context that would attribute the change, limiting analytical value to the Data level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 2
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Service Metadata
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Service Control Manager events 7023 (service terminated with error) and 7031 (service terminated unexpectedly) record service termination state with the service name and exit code. The events identify state changes but provide no causal context, limiting analytical value to the Data level.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 2
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Scheduled Job Creation
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Windows Security Event 4698 records scheduled task creation with the task name, full XML task definition, requesting account, and target account. Reaches the Knowledge level through the structured task content that exposes the command to be executed and its trigger conditions.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 4
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - unix
+        available_for_data_analytics: true
+        comment: CRON and anacron syslog messages identify scheduled job execution with the invoking user and command string. Records execution of existing jobs rather than creation events; crontab edits are not captured as discrete events, limiting analytical value to the Data level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 2
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Scheduled Job Modification
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Windows Security Events 4699 (scheduled task deleted) and 4702 (scheduled task updated) record modifications with the task name, requesting account, and updated XML task definition. Reaches the Information level; the events answer who, what, and when but require correlation for full behavioural context.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Active Directory Object Access
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+          - System or Application Event
+        available_for_data_analytics: true
+        comment: Windows Security Event 4662 is the primary source, recording Active Directory object access with the accessing account, object DN, accessed properties (via schema GUIDs), and access mask when SACL auditing is enabled on the directory partition Directory Services SAM event 16969 adds SAM-database access context as a complementary signal at the Data level.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Active Directory Object Modification
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Windows Security Event 4742 records computer account modifications with the target account, modified attributes, and acting principal at the Information level.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - Azure Active Directory
+        available_for_data_analytics: true
+        comment: Azure Active Directory directory-object modification events (Update service principal, Update device, Add registered users to device, Add registered owner to device) record the acting principal, target object, and modified attributes at the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Network Connection Creation
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+          - Sysmon
+        available_for_data_analytics: true
+        comment: Sysmon Event ID 3 (Network connection) is the primary source, recording outbound connections with source and destination address and port, protocol, initiating process identity, and ProcessGuid. Windows Filtering Platform events 5156 (allowed) and 5157 (blocked) add kernel-level connection-decision context without process-tree attribution at the Information level.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 4
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - network
+        date_registered: null
+        date_connected: null
+        products:
+          - UniFi Network
+        available_for_data_analytics: true
+        comment: UniFi Network events 253 and 256 record connection events at the access layer with limited structured field coverage. Analytical value remains at the Data level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 2
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Network Traffic Flow
+    data_source:
+      - applicable_to:
+          - network
+        date_registered: null
+        date_connected: null
+        products:
+          - pfSense
+          - UniFi Network
+        available_for_data_analytics: true
+        comment: pfSense filterlog records pass and block events with source and destination addresses, ports, protocol, interface, and ruleset action, providing the layer-3 and layer-4 metadata used for flow analysis at the Information level. UniFi Network event 254 adds access-layer flow signal with thinner structured coverage.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Email [DeTT&CT data source]
+    data_source:
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - postfix
+          - unix
+        available_for_data_analytics: true
+        comment: postfix message-processing logs (chunking, pickup, relay, non-delivery, client, error, message-id, cleanup, local, qmgr remove, connect, disconnect, timeout) record mail-server transaction stages with sender, recipient, queue identifiers, and outcome at the Information level. opendkim records add DKIM-signing context as a complementary signal.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - Advanced Threat Protection
+          - Exchange Online
+          - Security Compliance Center
+        available_for_data_analytics: true
+        comment: Advanced Threat Protection TIMailData is the primary source, recording mail flow with sender, recipient, subject, attachment and URL detonation results, threat verdicts, and policy actions at the Knowledge level. Exchange Online send-action events (Send, SendAs, SendOnBehalf) and Security Compliance Center  user-submission events add transaction- and reporting-layer context at the Information level. ATP and Security Compliance Center are scoped to the cloud system here because the telemetry describes Microsoft 365 mail flow rather than Windows endpoint activity, regardless of the product's inventory classification.
+        data_quality:
+          device_completeness: 1
+          data_field_completeness: 4
+          timeliness: 1
+          consistency: 1
+          retention: 1
+  - data_source_name: Web [DeTT&CT data source]
+    data_source:
+      - applicable_to:
+          - network
+        date_registered: null
+        date_connected: null
+        products:
+          - Squid Web Proxy Server
+        available_for_data_analytics: true
+        comment: Squid access logs record outbound HTTP transactions with client IP, requested URL, HTTP method, response code, request size, and content type. Status-code-specific events (401, 403, 404, 407, 503) provide authentication, authorization, and availability context at the Information level. Aborted-request records (TCP_DENIED/NONE, status 0) carry thinner structured coverage. Squid is scoped to the network system here because the telemetry describes web traffic from clients traversing the proxy rather than activity on the proxy host itself, regardless of the product's inventory classification as Linux.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Internal DNS [DeTT&CT data source]
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Sysmon
+        available_for_data_analytics: true
+        comment: Sysmon Event ID 22 (DNSEvent) is the source, recording endpoint-originated DNS resolution with the queried name, query type, query result, and the initiating process identity and ProcessGuid at the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - network
+        date_registered: null
+        date_connected: null
+        products:
+          - bind
+        available_for_data_analytics: true
+        comment: bind query logs record DNS resolution requests with client IP, queried name, query type, and class. Update-denied events capture rejected dynamic DNS update attempts with client and zone context. Both reach the Information level. bind is scoped to the network system here because the telemetry describes DNS resolution traffic from clients across the network rather than activity on the bind host itself, regardless of the product's inventory classification as Linux.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 3
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Process Termination
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Sysmon
+        available_for_data_analytics: true
+        comment: Sysmon Event ID 5 (Process terminated) records process termination with process identity, ProcessGuid, image path, and termination timestamp at the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - auditd
+        available_for_data_analytics: true
+        comment: auditd anom_abend records capture abnormal process termination with the process identifier, signal number, and acting user context at the Information level. Normal process exits are not captured by this rule.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 5
+          consistency: 5
+          retention: 4
+  - data_source_name: Cloud Service Modification
+    data_source:
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - Exchange Online
+          - SharePoint Online
+          - Azure Active Directory
+          - Security Compliance Center
+          - urbac
+          - Microsoft Defender for Endpoint
+          - quarantine
+        available_for_data_analytics: true
+        comment: Multiple Microsoft 365 administrative event sources contribute to Cloud Service Modification at the Knowledge level. Exchange Online captures inbox rule changes, conditional access policy modifications, transport configuration, audit log configuration, and OWA mailbox policy changes. Azure Active Directory records policy lifecycle events. SharePoint Online captures sharing policy and site lock changes. urbac records role-based access control modifications. Microsoft Defender for Endpoint records tenant-level security service configuration. Security Compliance Center bulk-update and quarantine release operations add complementary signals. urbac, Microsoft Defender for Endpoint, and quarantine are scoped to the cloud system here because the telemetry describes Microsoft 365 tenant-configuration changes rather than Windows endpoint activity, regardless of these products' inventory classification as Windows.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 4
+          timeliness: 1
+          consistency: 5
+          retention: 4
+  - data_source_name: Host Status
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Microsoft Windows
+          - System or Application Event
+        available_for_data_analytics: true
+        comment: Windows Security Event 4826 (boot configuration data loaded) and User32 event 1076 (reason for unexpected shutdown) are the primary sources, providing boot-time and shutdown-cause context at the Information level. Firewall driver and service start events (5033, 5024), Kernel General and Kernel Power events, EventLog start and shutdown events (6005, 6008), audit-event drop notification (Eventlog 1101), and Directory Services SAM events add complementary host lifecycle signals at the Data level.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - auditd
+        available_for_data_analytics: true
+        comment: auditd system_boot and system_runlevel records capture host lifecycle transitions, while service_start, service_stop, and daemon_start records capture systemd unit state changes. All records identify the relevant unit or kernel event with timestamp and outcome at the Information level.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 3
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - Azure Active Directory
+        available_for_data_analytics: true
+        comment: Azure Active Directory device-state events (Device no longer managed, Device no longer compliant) record managed-device compliance and management state transitions with the device identity, acting principal, and timestamp at the Information level.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+  - data_source_name: Application Log Content
+    data_source:
+      - applicable_to:
+          - endpoints-windows
+        date_registered: null
+        date_connected: null
+        products:
+          - Sysmon
+          - System or Application Event
+          - NPS
+          - NETLOGON
+          - Microsoft Windows
+        available_for_data_analytics: true
+        comment: Application-layer endpoint events provide diagnostic and operational context at the Information level. Sysmon Event 4 records Sysmon service state changes. Application error 1000, Windows Error Reporting 1001, and Application Hang 1002 capture crash and hang context. Windows Remote Management 10148 records WS-Management connection lifecycle. NPS event 4421 captures RADIUS authentication denials. NETLOGON 5836 records post-Zerologon sentinel state. MW Time Service and orchestrator events add complementary signals at the Data level.
+        data_quality:
+          device_completeness: 3
+          data_field_completeness: 3
+          timeliness: 4
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - endpoints-linux
+        date_registered: null
+        date_connected: null
+        products:
+          - unix
+          - auditd
+        available_for_data_analytics: true
+        comment: Application-layer Linux events provide service-specific operational context. postgres records database transactions and errors, unifi records network controller application state, and unix nginx captures the application log channel for the local web component. auditd software_update records package management operations. All reach the Information level.
+        data_quality:
+          device_completeness: 2
+          data_field_completeness: 3
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - network
+        date_registered: null
+        date_connected: null
+        products:
+          - One Identity SPS
+          - NGINX
+          - apache
+          - pfSense
+          - bind
+        available_for_data_analytics: true
+        comment: |-
+          One Identity SPS audit channels (core.audit, ssh.audit, scb.audit) and rdp.policy events are the primary source, providing privileged-session policy and audit context at the
+          Knowledge level. SPS error channels, NGINX and apache application response codes, pfSense php-fpm administrative events, and bind operational events add web- and DNS-layer application context at the Information level. NGINX, apache, and bind are scoped to the network system here because the telemetry describes traffic from clients traversing these services rather than activity on the host itself, regardless of these products' inventory classification as Linux.
+        data_quality:
+          device_completeness: 4
+          data_field_completeness: 4
+          timeliness: 5
+          consistency: 5
+          retention: 4
+      - applicable_to:
+          - cloud
+        date_registered: null
+        date_connected: null
+        products:
+          - SharePoint Online
+          - OneDrive
+          - Exchange Online
+          - Microsoft Teams
+          - Security Compliance Cente
+          - Microsoft 365 Defender
+        available_for_data_analytics: true
+        comment: Microsoft 365 application-layer events reach the Knowledge level across multiple services. SharePoint Online and OneDrive sharing and link operations capture collaboration-layer activity with full actor, target, and link-type context. Exchange Online MailItemsAccessed and Set-MailboxPlan record mail access and configuration. Microsoft Teams subscription, message, and meeting events capture collaboration-platform interactions. Security Compliance Center search, compliance case, and policy retrieval events record investigation and policy operations. Microsoft 365 Defender incident-management events add SOC-workflow context at the Information level. Microsoft 365 Defender is scoped to the cloud system here because the telemetry describes tenant-level incident workflow rather than Windows endpoint activity, regardless of the product's inventory classification as Windows.
+        data_quality:
+          device_completeness: 5
+          data_field_completeness: 4
+          timeliness: 4
+          consistency: 5
+          retention: 4

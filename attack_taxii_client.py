@@ -80,16 +80,23 @@ class attack_client():
         return relationships
     
     # https://github.com/mitre/cti/blob/master/USAGE.md#removing-revoked-and-deprecated-objects
+    #
+    # PATCH (thesis): the original implementation removed any STIX object with
+    # x_mitre_deprecated=True or revoked=True. In ATT&CK v17/v18 (2025–2026)
+    # MITRE has deprecated a number of techniques that are still tagged in
+    # ArcSight ESM Default Content (T1218.* sub-techniques, T1027 family,
+    # T1036.*, T1078, T1218 family, T1546.012, T1562.*, T1574.001, etc.).
+    # Removing them at load time causes DeTT&CT to print
+    # "Technique X does not exist (anymore) in ATT&CK" and to drop the
+    # technique from the generated layer files.
+    #
+    # For this thesis the deprecated/revoked filter is disabled so that
+    # technique IDs that ArcSight Default Content references against older
+    # ATT&CK versions remain visible in the visibility and detection layers.
+    # The thesis discusses this caveat explicitly in Limitations.
     def remove_revoked_deprecated(self, stix_objects):
-        """Remove any revoked or deprecated objects from queries made to the data source"""
-        # Note we use .get() because the property may not be present in the JSON data. The default is False
-        # if the property is not set.
-        return list(
-            filter(
-                lambda x: x.get("x_mitre_deprecated", False) is False and x.get("revoked", False) is False,
-                stix_objects
-            )
-        )
+        """No-op: deprecated/revoked filtering disabled for thesis analysis."""
+        return list(stix_objects)
 
     def get_campaigns(self):
         campaigns = self.composite_source.query([Filter('type', '=', 'campaign')])

@@ -1,197 +1,257 @@
-<img src="https://github.com/rabobank-cdc/DeTTECT/wiki/images/logo_dark.png#gh-dark-mode-only" alt="DeTT&CT" width=30% height=30%>
-<img src="https://github.com/rabobank-cdc/DeTTECT/wiki/images/logo.png#gh-light-mode-only" alt="DeTT&CT" width=30% height=30%>
+# Modifications to the DeTT&CT Working Tree
 
-#### Detect Tactics, Techniques & Combat Threats
-Latest version: [2.2.0](https://github.com/rabobank-cdc/DeTTECT/wiki/Changelog#version-220)
+This document lists every change made to the DeTT&CT working tree
+(based on upstream `rabobank-cdc/DeTTECT`, v2.2.0) for the SOCaaS
+detection coverage analysis presented in this thesis.
 
-To get started with DeTT&CT, check out one of these resources:
-- This [page](https://github.com/rabobank-cdc/DeTTECT/wiki/Getting-started) on the Wiki.
-- This [blog](https://blog.nviso.eu/2022/03/09/dettct-mapping-detection-to-mitre-attck/) written by [Renaud Frère](https://twitter.com/Azotium) from NVISO has a comprehensive and recent description on the capabilities of DeTT&CT.
-- Blog: [mbsecure.nl/blog/2019/5/dettact-mapping-your-blue-team-to-mitre-attack](https://www.mbsecure.nl/blog/2019/5/dettact-mapping-your-blue-team-to-mitre-attack) or
-- Blog: [siriussecurity.nl/blog/2019/5/8/mapping-your-blue-team-to-mitre-attack](https://www.siriussecurity.nl/blog/2019/5/8/mapping-your-blue-team-to-mitre-attack).
+Changes fall into two groups:
 
-**Videos**
-- Our [talk](https://www.youtube.com/watch?v=_kWpekkhomU) at hack.lu 2019.
-- The [video](https://www.youtube.com/watch?v=EXnutTLKS5o) from [Justin Henderson](https://twitter.com/SecurityMapper) on data source visibility and mapping.
+- **Part A — Patches to existing upstream files.** Edits to source files
+  that ship with DeTT&CT. Two Python source files were patched.
+- **Part B — Files and directories added.** New artifacts placed inside
+  the DeTT&CT working tree to support the analysis. One Python script
+  and one directory were added. One file inside the added directory was
+  also edited; that edit is documented in Part B with the directory it
+  belongs to.
 
-DeTT&CT aims to assist blue teams in using ATT&CK to score and compare data log source quality, visibility coverage, detection coverage and threat actor behaviours. All of which can help, in different ways, to get more resilient against attacks targeting your organisation. The DeTT&CT framework consists of a Python tool (DeTT&CT CLI), YAML administration files, the [DeTT&CT Editor](https://rabobank-cdc.github.io/dettect-editor) (to create and edit the YAML administration files) and [scoring tables](https://github.com/rabobank-cdc/DeTTECT/raw/master/scoring_table.xlsx) for [detections](https://github.com/rabobank-cdc/DeTTECT/wiki/How-to-use-the-framework#detection), [data sources](https://github.com/rabobank-cdc/DeTTECT/wiki/How-to-use-the-framework#data-source) and [visibility](https://github.com/rabobank-cdc/DeTTECT/wiki/How-to-use-the-framework#visibility).
+---
 
-DeTT&CT provides the following functionality for the ATT&CK domains Enterprise, ICS and Mobile:
+# Part A — Patches to existing upstream files
 
-- Administrate and score the quality of your data sources.
-- Get insight on the visibility you have on for example endpoints.
-- Map your detection coverage.
-- Map threat actor behaviours.
-- Compare visibility, detection coverage and threat actor behaviours to uncover possible improvements in detection and visibility (which is based on your available data sources). This can help you to prioritise your blue teaming efforts.
-- Get statistics (per platform) on the number of techniques covered per data source.
+## A.1. `attack_taxii_client.py` — deprecation filter disabled
 
-The coloured visualisations are created with the help of MITRE's [ATT&CK™ Navigator](https://mitre-attack.github.io/attack-navigator/#comment_underline=false&metadata_underline=false). *For layer files created by DeTT&CT, we recommend using this URL to the Navigator as it will make sure metadata in the layer file does not have a yellow underline: [https://mitre-attack.github.io/attack-navigator/#comment_underline=false&metadata_underline=false](https://mitre-attack.github.io/attack-navigator/#comment_underline=false&metadata_underline=false)*
+**File.** `attack_taxii_client.py` (upstream DeTT&CT source).
 
-## Authors and contributions
-This project is developed and maintained by [Marcus Bakker](https://github.com/marcusbakker) (Twitter: [@Bakk3rM](https://twitter.com/Bakk3rM)) and [Ruben Bouman](https://github.com/rubinatorz) (Twitter: [@rubinatorz](https://twitter.com/rubinatorz/)). Feel free to contact, DMs are open. We do appreciate if you ask any question on how to use DeTT&CT by making a GitHub issue. Having the questions and answers over there will greatly help others having similar questions and challenges.
+**Function modified.** `remove_revoked_deprecated`, lines 81–91 of the
+original.
 
-We welcome contributions! Contributions can be both in code and in ideas you might have for further development, usability improvements, etc.
+**Change.** The function was rewritten as a no-op. The original
+implementation removed any STIX object carrying `x_mitre_deprecated=True`
+or `revoked=True` from the loaded ATT&CK dataset.
 
-### Sponsors
-The following parties have supported the development of DeTT&CT in time or financially.
+Original:
 
-- **[Rabobank](https://www.rabobank.com/en/home/index.html)** - *Dutch multinational banking and financial services company. Food and agribusiness constitute the primary international focus of the Rabobank.*
-
-  Significant parts of DeTT&CT have been developed in the time that we worked as contractors at Rabobank.
-- **[Cyber Security Sharing & Analytics (CSSA)](https://cssa.de/en/index.html#top)** - *Founded in November 2014 by seven major German companies as an alliance for jointly facing cyber security challenges in a proactive, fast and effective manner. Currently, CSSA has 13 member companies.*
-
-  With the financial sponsorship of the CSSA, we added support for [ATT&CK ICS](https://collaborate.mitre.org/attackics/index.php/Main_Page) to DeTT&CT.
-
-- **[Dutch National Police](https://www.politie.nl/en)**. With the financial sponsorship of the Dutch National Police, we added support for ATT&CK Mobile to DeTT&CT.
-
-
-### Work of others
-The work of others inspired some functionality within DeTT&CT:
-- Roberto Rodriguez's work on data quality and scoring of MITRE ATT&CK™ techniques ([How Hot Is Your Hunt Team?](https://cyberwardog.blogspot.com/2017/07/how-hot-is-your-hunt-team.html), [Ready to hunt? First, Show me your data!](https://cyberwardog.blogspot.com/2017/12/ready-to-hunt-first-show-me-your-data.html)).
-- The MITRE ATT&CK Mapping project on GitHub:
-  https://github.com/siriussecurity/mitre-attack-mapping.
-
-### Third party tool: Dettectinator
-<i>The Python library to your DeTT&CT YAML files.</i>
-
-Dettectinator is built to be included in your SOC automation tooling. It can be included as a Python library or it can be used via the command line.
-
-Dettectinator provides plugins to read detections from your SIEM or EDR and create/update the DeTT&CT YAML file, so that you can use it to visualize your ATT&CK detection coverage in the ATT&CK Navigator.
-
-More information can be found on Github: [Dettectinator](https://github.com/siriussecurity/dettectinator/).
-
-## Example
-
-YAML files are used for administrating scores and relevant properties. All of which can be visualised by loading JSON layer files into the [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/#comment_underline=false&metadata_underline=false) (some types of scores and properties can also be exported to Excel).
-
-See below an example of mapping your data sources to ATT&CK, which gives you a rough overview of your visibility coverage:
-
- <img src="https://raw.githubusercontent.com/wiki/rabobank-cdc/DeTTECT/images/example_data_sources.png" alt="DeTT&CT - Data quality">
-
-\
-Using the command `python dettect.py generic -ds`, you can determine which data sources within ATT&CK cover the most techniques. This can, for example, be useful to guide you in identifying which data sources will provide you with a lot of visibility and are hence a good candidate to have available in a SIEM (like) solution.
-
-```
-Count  Data Source
---------------------------------------------------
-255    Command Execution
-206    Process Creation
-98     File Modification
-88     File Creation
-82     Network Traffic Flow
-78     OS API Execution
-70     Network Traffic Content
-58     Windows Registry Key Modification
-58     Network Connection Creation
-55     Application Log Content
-50     Module Load
-46     File Access
-46     Web [DeTT&CT data source]
-37     File Metadata
-32     Logon Session Creation
-26     Script Execution
-22     Response Content
-21     Internal DNS [DeTT&CT data source]
-20     User Account Authentication
-18     Process Access
-17     Windows Registry Key Creation
-17     Email [DeTT&CT data source]
-15     Service Creation
-15     Host Status
-13     Active Directory Object Modification
-12     Service Metadata
-11     Process Metadata
-10     Driver Load
-10     File Deletion
-9      Firmware Modification
-9      Logon Session Metadata
-9      Process Modification
-8      User Account Metadata
-7      Windows Registry Key Access
-7      Scheduled Job Creation
-7      Malware Metadata
-7      Active Directory Credential Request
-6      Container Creation
-6      Web Credential Usage
-6      Response Metadata
-6      User Account Creation
-6      Drive Modification
-6      User Account Modification
-5      Instance Creation
-5      Active DNS
-5      Passive DNS
-5      Network Share Access
-5      Drive Access
-5      Service Modification
-4      Image Creation
-4      Instance Start
-4      Active Directory Object Creation
-4      Malware Content
-4      Social Media
-4      Domain Registration
-4      Drive Creation
-4      Windows Registry Key Deletion
-3      Active Directory Object Access
-3      Instance Metadata
-3      Container Start
-3      Web Credential Creation
-3      Firewall Rule Modification
-3      Firewall Disable
-3      Instance Deletion
-3      Snapshot Creation
-3      Process Termination
-2      Cloud Storage Enumeration
-2      Cloud Storage Access
-2      Pod Metadata
-2      Active Directory Object Deletion
-2      Cloud Service Modification
-2      Cloud Service Disable
-2      Certificate Registration
-2      Cloud Storage Metadata
-2      Instance Modification
-2      Instance Stop
-2      Firewall Metadata
-2      Firewall Enumeration
-2      Group Enumeration
-2      Group Metadata
-2      Image Metadata
-2      Scheduled Job Metadata
-2      Scheduled Job Modification
-2      Kernel Module Load
-2      WMI Creation
-2      Group Modification
-2      Driver Metadata
-2      Snapshot Modification
-2      Snapshot Deletion
-2      Volume Deletion
-2      Cloud Storage Modification
-2      Cloud Service Enumeration
-1      Cluster Metadata
-1      Container Enumeration
-1      Container Metadata
-1      Pod Enumeration
-1      Pod Creation
-1      Pod Modification
-1      Instance Enumeration
-1      Snapshot Metadata
-1      Snapshot Enumeration
-1      Volume Metadata
-1      Volume Enumeration
-1      Named Pipe Metadata
-1      User Account Deletion
-1      Image Modification
-1      Volume Creation
-1      Volume Modification
-1      Cloud Storage Creation
-1      Cloud Service Metadata
-1      Image Deletion
-1      Cloud Storage Deletion
-1      DHCP [DeTT&CT data source]
+```python
+def remove_revoked_deprecated(self, stix_objects):
+    """Remove any revoked or deprecated objects from queries made to the data source"""
+    return list(
+        filter(
+            lambda x: x.get("x_mitre_deprecated", False) is False
+                  and x.get("revoked", False) is False,
+            stix_objects
+        )
+    )
 ```
 
-## Installation and requirements
+Patched:
 
-See our GitHub Wiki: [Installation and requirements](https://github.com/rabobank-cdc/DeTTECT/wiki/Installation-and-requirements).
+```python
+def remove_revoked_deprecated(self, stix_objects):
+    """No-op: deprecated/revoked filtering disabled for thesis analysis."""
+    return list(stix_objects)
+```
 
-## License: GPL-3.0
-[DeTT&CT's GNU General Public License v3.0](https://github.com/rabobank-cdc/DeTTECT/blob/master/LICENSE)
+**Reason.** Within ATT&CK v16, several techniques referenced by ArcSight
+Default Content are flagged with `x_mitre_deprecated=True`. The default
+filter would drop them at load time, causing DeTT&CT to print
+`Technique X does not exist (anymore) in ATT&CK` and to omit them from
+the generated layer. The patch preserves the v16 identifier set in full.
+
+**Side effect.** The `--health` check no longer warns about deprecated
+techniques in the input YAML. This is a deliberate trade-off and does
+not affect score computation.
+
+---
+
+## A.2. `generic.py` — skip unresolvable `detects` relationships
+
+**File.** `generic.py` (upstream DeTT&CT source).
+
+**Function modified.** `_convert_stix_techniques_to_dict`, around line 64
+of v2.2.0.
+
+**Change.** The loop that builds the technique -> data-component lookup
+was made tolerant of relationships whose source is not a known data
+component. A single guard line was added before the dictionary access.
+
+Original:
+
+```python
+relationships = mitre.get_relationships(relationship_type='detects')
+tech_dc_lookup = {}
+for rl in relationships:
+    if rl['target_ref'] not in tech_dc_lookup.keys():
+        tech_dc_lookup[rl['target_ref']] = []
+    tech_dc_lookup[rl['target_ref']].append(
+        dc_lookup[rl['source_ref']]['name']
+    )
+```
+
+Patched:
+
+```python
+relationships = mitre.get_relationships(relationship_type='detects')
+tech_dc_lookup = {}
+for rl in relationships:
+    if rl['source_ref'] not in dc_lookup:        # skip detection strategies, analytics, etc.
+        continue
+    if rl['target_ref'] not in tech_dc_lookup.keys():
+        tech_dc_lookup[rl['target_ref']] = []
+    tech_dc_lookup[rl['target_ref']].append(
+        dc_lookup[rl['source_ref']]['name']
+    )
+```
+
+**Reason.** In October 2025 MITRE introduced the Detection Strategy
+framework with ATT&CK Specification 3.3.0. The release added a new STIX
+object type `x-mitre-detection-strategy` and extended the `detects`
+relationship so that it can also originate from detection-strategy
+objects, not only from data components. DeTT&CT v2.2.0 was not yet
+updated for this change; its loop iterates over every `detects`
+relationship and looks up the source in `dc_lookup`, which only contains
+data components. The first detection-strategy source encountered raises
+a `KeyError`:
+
+```
+KeyError: 'x-mitre-detection-strategy--be6a466c-40c6-4611-9b68-7cfcbcb35fb0'
+```
+
+The traceback originated from `generate_technique_administration_file`
+in `data_source_mapping.py` and surfaced when running the command that
+generates the technique administration file from the data-source
+administration file:
+
+```
+python dettect.py ds -fd data-sources.yaml --yaml
+```
+
+**Effect of the patch.** Relationships whose source is not a data
+component are skipped. The pre-October-2025 behavior is restored:
+data-component -> technique mappings are built as before, and the new
+detection-strategy objects are ignored. This is sufficient for the
+visibility scoring used in this thesis, which is computed from data
+components only.
+
+---
+
+# Part B — Files and directories added
+
+## B.1. `merge_dettect.py` — custom YAML merge script
+
+**Path.** `merge_dettect.py` (root of the DeTT&CT working tree).
+
+**What it does.** Reads two technique administration YAML files and
+produces a third one that combines both:
+
+- **Input 1 — `techniques-administration.yaml`.** The draft technique
+  administration file built manually from the ArcSight ESM Default
+  Content review (Section 4.1). Every reviewed technique has a real
+  detection entry (score 1–3) and an empty visibility entry.
+- **Input 2 — `techniques-administration-data-sources.yaml`.** The
+  technique administration file derived by DeTT&CT from
+  `data-sources.yaml` via `python dettect.py ds -fd data-sources.yaml
+  --yaml`. Every technique has a real visibility entry and a
+  placeholder detection entry (score −1).
+- **Output — `techniques-administration-merged.yaml`.** A unified
+  technique administration file in which every technique carries both
+  detection and visibility entries.
+
+**Reason.** DeTT&CT ships with a built-in command that is documented as
+performing this same merge:
+
+```
+python dettect.py ds -fd data-sources.yaml -ft techniques-administration.yaml --yaml
+```
+
+In the version of DeTT&CT used for this thesis (v2.2.0), the command
+did not produce the expected output. The result file retained only the
+visibility entries derived from the data sources and dropped the
+detection entries supplied through `-ft`. The custom script was written
+to recover both sides of the merge.
+
+---
+
+## B.2. `offline-stix/` — local ATT&CK v16 STIX bundle
+
+**Path.** `offline-stix/` (root of the DeTT&CT working tree).
+
+**Contents.**
+
+```
+offline-stix/
+├── enterprise-attack/
+│   └── enterprise-attack.json     (~44 MB, ATT&CK v16)
+├── mobile-attack/
+│   └── mobile-attack.json
+├── ics-attack/
+│   └── ics-attack.json
+└── index.json
+```
+
+**Source.** Downloaded from the `mitre-attack/attack-stix-data`
+repository on GitHub (`master` branch).
+
+**Invocation.** All DeTT&CT CLI calls that load ATT&CK data use
+`--local-stix-path offline-stix` to point at this bundle instead of the
+default TAXII feed:
+
+```
+python dettect.py v -ft <yaml> -l --local-stix-path offline-stix
+python dettect.py d -ft <yaml> -l --local-stix-path offline-stix
+```
+
+**Reason.** ArcSight Default Content tags rules against earlier ATT&CK
+versions. ATT&CK v17 (April 2025) reorganized the matrix and removed
+or deprecated several technique identifiers used by the default
+content. Loading the latest matrix at run time would silently drop
+these techniques from the generated layer. Anchoring the analysis to
+v16 preserves fidelity with the identifier set the vendor's content was
+written against. The choice is revisited in Section 5.4.6.
+
+### B.2.a. Edit inside `enterprise-attack.json` — broken campaign removed
+
+One STIX object was deleted from the enterprise bundle:
+`campaign--7e21077d-2589-43a7-a5f9-490061289526` ("HomeLand Justice").
+The object carries `first_seen = 2021-05-01` and `last_seen = 2002-09-01`,
+which violates the STIX 2.1 validation rule `last_seen >= first_seen`.
+
+Removal script:
+
+```python
+import json
+
+with open('offline-stix/enterprise-attack/enterprise-attack.json') as f:
+    bundle = json.load(f)
+
+broken_id = 'campaign--7e21077d-2589-43a7-a5f9-490061289526'
+bundle['objects'] = [o for o in bundle['objects'] if o.get('id') != broken_id]
+
+with open('offline-stix/enterprise-attack/enterprise-attack.json', 'w') as f:
+    json.dump(bundle, f)
+```
+
+Without the removal, DeTT&CT crashed during STIX bundle loading with:
+
+```
+'last_seen' must be greater than or equal to 'first_seen'
+```
+
+The removed object is a campaign description unrelated to any technique
+in scope. Campaigns are not referenced by the visibility, detection, or
+gap scoring logic, so its removal does not affect any downstream
+computation.
+
+This edit is documented here only; it is not referenced directly in the
+thesis prose.
+
+---
+
+## Summary
+
+| # | Path | Status | Modification |
+|---|---|---|---|
+| A.1 | `attack_taxii_client.py` | upstream, patched | `remove_revoked_deprecated` rewritten as no-op |
+| A.2 | `generic.py` | upstream, patched | `_convert_stix_techniques_to_dict` guarded against non-data-component sources |
+| B.1 | `merge_dettect.py` | added | custom YAML merge script replacing the broken built-in merge |
+| B.2 | `offline-stix/` | added | local ATT&CK v16 STIX bundle for `--local-stix-path` |
+| B.2.a | `offline-stix/enterprise-attack/enterprise-attack.json` | added bundle, edited | one broken campaign object removed |

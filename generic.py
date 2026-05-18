@@ -69,13 +69,20 @@ def _convert_stix_techniques_to_dict(mitre, stix_attack_data):
     techniques_detection_strategy_relations = mitre.get_techniques_detection_strategy_relations()
     tech_dc_lookup = {}
     for ds_rel in techniques_detection_strategy_relations:
+        if ds_rel["source_ref"] not in detection_strategies_ids:
+            continue
         detection_strategy = detection_strategies_ids[ds_rel["source_ref"]]
 
         for analytic_ref in detection_strategy.get("x_mitre_analytic_refs", []):
+            if analytic_ref not in analytics_ids:
+                continue
             analytic = analytics_ids[analytic_ref]
 
             for log_source_ref in analytic.get("x_mitre_log_source_references", []):
-                data_component = dc_lookup[log_source_ref["x_mitre_data_component_ref"]]
+                dc_ref = log_source_ref["x_mitre_data_component_ref"]
+                if dc_ref not in dc_lookup:
+                    continue
+                data_component = dc_lookup[dc_ref]
                 tech_dc_lookup.setdefault(ds_rel["target_ref"], set()).add(data_component["name"])
         
     for tech, dc in tech_dc_lookup.items():
